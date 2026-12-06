@@ -1,0 +1,752 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentiment Analysis</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        linear-gradient(rgba(3, 10, 28, 0.68), rgba(3, 10, 28, 0.82)),
+        url("/static/background.webp");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: #f8fafc;
+    padding: 35px 20px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 65px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+
+
+.status {
+    border: 1px solid #284c40;
+    background: rgba(16, 39, 31, 0.85);
+    color: #4ade80;
+    padding: 9px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 38px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 8px 15px;
+    background: rgba(33, 26, 60, 0.85);
+    color: #c4b5fd;
+    border: 1px solid #49347b;
+    border-radius: 30px;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: clamp(32px, 5vw, 53px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin-bottom: 16px;
+}
+
+.gradient-text {
+    background: linear-gradient(90deg, #a78bfa, #60a5fa);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    color: #c0cce0;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.main-card {
+    background: rgba(12, 20, 42, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(100, 160, 255, 0.25);
+    border-radius: 22px;
+    padding: 30px;
+    box-shadow: 0 25px 80px #0008;
+}
+
+.card-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.description {
+    color: #aab8d0;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+textarea {
+    width: 100%;
+    height: 155px;
+    background: rgba(5, 13, 31, 0.9);
+    border: 1px solid #394969;
+    border-radius: 13px;
+    padding: 20px;
+    color: white;
+    font-size: 15px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: .3s;
+}
+
+textarea:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px #8b5cf622;
+}
+
+textarea::placeholder {
+    color: #8190aa;
+}
+
+.input-bottom {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.analyze-btn {
+    flex: 1;
+    padding: 16px;
+    border-radius: 12px;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    background: linear-gradient(100deg, #7c3aed, #2563eb);
+    box-shadow: 0 7px 25px #7045e344;
+}
+
+.analyze-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px #7045e366;
+}
+
+.analyze-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+    transform: none;
+}
+
+.clear-btn {
+    padding: 15px 23px;
+    border: 1px solid #455573;
+    border-radius: 12px;
+    color: #e2e8f0;
+    background: rgba(32, 42, 64, 0.9);
+}
+
+.clear-btn:hover {
+    background: #303b55;
+}
+
+.results {
+    display: none;
+    margin-top: 30px;
+    animation: appear .5s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.result-heading {
+    margin-bottom: 20px;
+    font-size: 19px;
+}
+
+.prediction {
+    text-align: center;
+    background: linear-gradient(120deg, rgba(37, 32, 74, .95), rgba(23, 43, 72, .95));
+    border: 1px solid #51418b;
+    padding: 27px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+}
+
+.prediction small {
+    color: #a5b4fc;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.prediction h2 {
+    font-size: 32px;
+    margin: 12px 0;
+}
+
+.prediction p {
+    color: #b0bdd2;
+    font-size: 13px;
+}
+
+.score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.score-card {
+    background: rgba(17, 26, 45, .95);
+    border: 1px solid #35435f;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.score-card p {
+    color: #aab8d0;
+    font-size: 12px;
+}
+
+.score-card h3 {
+    font-size: 27px;
+    margin: 12px 0;
+}
+
+.progress {
+    height: 7px;
+    background: #29344b;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 20px;
+    transition: width 1s ease;
+}
+
+.pos { background: #22c55e; }
+.neg { background: #ef4444; }
+.neu { background: #eab308; }
+
+.compound {
+    margin-top: 16px;
+    background: rgba(17, 26, 45, .95);
+    border: 1px solid #35435f;
+    padding: 20px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.compound p {
+    color: #aab8d0;
+    font-size: 13px;
+}
+
+.compound strong {
+    font-size: 23px;
+    color: #c4b5fd;
+}
+
+.error {
+    color: #fca5a5;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+.history-section {
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid #35435f;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.history-header h3 {
+    font-size: 19px;
+}
+
+.history-header p {
+    color: #aab8d0;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.history-item {
+    background: rgba(17, 26, 45, .95);
+    border: 1px solid #35435f;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.history-item p {
+    color: #e2e8f0;
+    font-size: 13px;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.history-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #aab8d0;
+    font-size: 11px;
+    flex-wrap: wrap;
+}
+
+.history-tag {
+    font-weight: 700;
+}
+
+.history-empty {
+    color: #94a3b8;
+    text-align: center;
+    padding: 25px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 35px;
+    color: #b0bdd2;
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 22px 14px;
+        background-attachment: scroll;
+    }
+
+    header {
+        margin-bottom: 45px;
+    }
+
+    .main-card {
+        padding: 19px;
+    }
+
+    .score-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    h1 {
+        letter-spacing: -1px;
+    }
+
+    .history-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    
+    </div>
+    <div class="status">MULTILINGUAL ANALYSIS</div>
+</header>
+
+<section class="hero">
+    <div class="tag">MULTILINGUAL TEXT ANALYSIS</div>
+
+    <h1>
+        UNDERSTAND THE EMOTION<br>
+        <span class="gradient-text">BEHIND EVERY WORD.</span>
+    </h1>
+
+    <p class="subtitle">
+        Analyze the emotional tone of text in English, Hindi and Bengali.
+    </p>
+</section>
+
+<main class="main-card">
+
+    <div class="card-title">Analyze your text</div>
+
+    <p class="description">
+        Enter a sentence, review or feedback in English, हिन्दी or বাংলা.
+    </p>
+
+    <textarea id="userText" maxlength="5000"
+        placeholder="Write something here...
+English: I absolutely love this product!
+हिन्दी: यह फिल्म बहुत अच्छी है।
+বাংলা: এই সিনেমাটি খুব ভালো।"></textarea>
+
+    <div class="input-bottom">
+        <span>Text Analysis</span>
+        <span id="counter">0 / 5000</span>
+    </div>
+
+    <div class="actions">
+        <button class="analyze-btn" id="analyzeBtn"
+            onclick="analyzeSentiment()">
+            Analyze Sentiment
+        </button>
+
+        <button class="clear-btn" onclick="clearAll()">Clear</button>
+    </div>
+
+    <div class="error" id="error" role="alert"></div>
+
+    <section class="results" id="results">
+
+        <h3 class="result-heading">Analysis Results</h3>
+
+        <div class="prediction">
+            <small>Predicted Sentiment</small>
+            <h2 id="prediction">Positive 😊</h2>
+            <p>Based on the multilingual sentiment classifier</p>
+        </div>
+
+        <div class="score-grid">
+
+            <div class="score-card">
+                <p>Positive Score</p>
+                <h3 id="posText">0%</h3>
+                <div class="progress">
+                    <div class="fill pos" id="posBar"></div>
+                </div>
+            </div>
+
+            <div class="score-card">
+                <p>Negative Score</p>
+                <h3 id="negText">0%</h3>
+                <div class="progress">
+                    <div class="fill neg" id="negBar"></div>
+                </div>
+            </div>
+
+            <div class="score-card">
+                <p>Neutral Score</p>
+                <h3 id="neuText">0%</h3>
+                <div class="progress">
+                    <div class="fill neu" id="neuBar"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="compound">
+            <div>
+                <strong>Prediction Confidence</strong>
+                <p>Model score for the predicted class</p>
+            </div>
+            <strong id="confidence">0%</strong>
+        </div>
+
+    </section>
+
+    <section class="history-section">
+
+        <div class="history-header">
+            <div>
+                <h3>Analysis History</h3>
+                <p>Your latest saved analyses</p>
+            </div>
+
+            <button class="clear-btn" onclick="clearHistory()">
+                Clear History
+            </button>
+        </div>
+
+        <div id="historyList">
+            <div class="history-empty">Loading history...</div>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    SENTIMENT ANALYSIS · MULTILINGUAL NLP · PYTHON + FLASK
+</footer>
+
+</div>
+
+<script>
+const textArea = document.getElementById("userText");
+
+textArea.addEventListener("input", () => {
+    document.getElementById("counter").innerText =
+        textArea.value.length + " / 5000";
+});
+
+async function analyzeSentiment() {
+
+    const text = textArea.value.trim();
+    const btn = document.getElementById("analyzeBtn");
+    const error = document.getElementById("error");
+
+    error.innerText = "";
+
+    if (!text) {
+        error.innerText = "Please enter some text first.";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "Analyzing...";
+
+    try {
+
+        const response = await fetch("/analyze", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({text})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Analysis failed");
+        }
+
+        const emojis = {
+            Positive: "😊",
+            Negative: "😞",
+            Neutral: "😐"
+        };
+
+        document.getElementById("prediction").innerText =
+            data.sentiment + " " + (emojis[data.sentiment] || "");
+
+        document.getElementById("posText").innerText =
+            data.positive + "%";
+
+        document.getElementById("negText").innerText =
+            data.negative + "%";
+
+        document.getElementById("neuText").innerText =
+            data.neutral + "%";
+
+        document.getElementById("confidence").innerText =
+            data.confidence + "%";
+
+        document.getElementById("results").style.display = "block";
+
+        setTimeout(() => {
+            document.getElementById("posBar").style.width =
+                data.positive + "%";
+
+            document.getElementById("negBar").style.width =
+                data.negative + "%";
+
+            document.getElementById("neuBar").style.width =
+                data.neutral + "%";
+        }, 80);
+
+        await loadHistory();
+
+        document.getElementById("results").scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+
+    } catch (err) {
+
+        error.innerText =
+            err.message || "Cannot connect to Flask server.";
+
+    } finally {
+
+        btn.disabled = false;
+        btn.innerText = "Analyze Sentiment";
+    }
+}
+
+function clearAll() {
+
+    textArea.value = "";
+
+    document.getElementById("counter").innerText = "0 / 5000";
+    document.getElementById("results").style.display = "none";
+    document.getElementById("error").innerText = "";
+
+    ["posBar", "negBar", "neuBar"].forEach(id => {
+        document.getElementById(id).style.width = "0%";
+    });
+}
+
+async function loadHistory() {
+
+    const container = document.getElementById("historyList");
+
+    try {
+
+        const response = await fetch("/history");
+
+        if (!response.ok) {
+            throw new Error("History unavailable");
+        }
+
+        const history = await response.json();
+
+        if (!history.length) {
+            container.innerHTML =
+                '<div class="history-empty">No analysis history yet.</div>';
+            return;
+        }
+
+        container.innerHTML = history.map(item => {
+
+            const colors = {
+                Positive: "#22c55e",
+                Negative: "#ef4444",
+                Neutral: "#eab308"
+            };
+
+            const color = colors[item.sentiment] || "#94a3b8";
+
+            return `
+                <div class="history-item">
+
+                    <div class="history-meta">
+                        <span>${escapeHTML(item.created_at || "")}</span>
+
+                        <span class="history-tag" style="color:${color}">
+                            ${escapeHTML(item.sentiment || "")}
+                        </span>
+                    </div>
+
+                    <p>${escapeHTML(item.text || "")}</p>
+
+                    <div class="history-meta">
+                        <span>
+                            Confidence:
+                            ${Number(item.confidence || 0).toFixed(2)}%
+                        </span>
+
+                        <span>Analysis #${Number(item.id)}</span>
+                    </div>
+
+                </div>
+            `;
+
+        }).join("");
+
+    } catch (err) {
+
+        container.innerHTML =
+            '<div class="history-empty">Could not load history. Check that Flask is running and the /history route exists.</div>';
+    }
+}
+
+function escapeHTML(value) {
+
+    const div = document.createElement("div");
+    div.textContent = String(value);
+
+    return div.innerHTML;
+}
+
+async function clearHistory() {
+
+    if (!confirm("Are you sure you want to delete all analysis history?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch("/history/clear", {
+            method: "DELETE"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Could not clear history");
+        }
+
+        await loadHistory();
+
+    } catch (err) {
+
+        alert(err.message);
+    }
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>
